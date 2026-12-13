@@ -368,6 +368,9 @@ function animateName() {
         duration: 0.45,
         ease: "power2.out"
       }, 1.2);
+      roll.call(() => {
+        phrase.textContent = nameLabel;
+      }, [], 1.35);
       roll.call(animateExtraWords, [], 1.7);
     }, [], 1.8);
   });

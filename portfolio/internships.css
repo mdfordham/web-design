@@ -29,7 +29,7 @@ body {
   top: 24px;
   left: 24px;
   color: #fff;
-  font: 0.9rem "Ultra", serif;
+  font: 1.2rem "Ultra", serif;
   letter-spacing: 0.08em;
   text-decoration: none;
   text-transform: uppercase
@@ -39,7 +39,7 @@ body {
   content: "\2190";
   margin-right: 0.5em;
   color: #67b4ff;
-  font-family: sans-serif
+  font: 1.2em sans-serif
 }
 
 .homeLink:hover {
@@ -195,7 +195,7 @@ body {
 
 .bronxArticleArrow {
   color: #67b4ff;
-  font-family: Arial, sans-serif
+  font: 1.6em/1 Arial, sans-serif
 }
 
 .detailPanel {
@@ -237,7 +237,7 @@ body {
 .internshipPhoto {
   position: relative;
   display: block;
-  width: min(75%, 260px);
+  width: min(95%, 360px);
   aspect-ratio: 4/3;
   padding: 0;
   overflow: hidden;
@@ -401,9 +401,9 @@ body {
 .photoVisual {
   position: relative;
   display: block;
-  width: min(100%, 420px);
+  width: min(100%, 560px);
   aspect-ratio: 4/3;
-  max-height: 50vh;
+  max-height: 60vh;
   padding: 0;
   border: 0;
   background: transparent;
@@ -411,9 +411,9 @@ body {
 }
 
 .photoVisual.is-portrait {
-  width: min(100%, 420px, 45vh);
+  width: min(100%, 560px, 52.5vh);
   aspect-ratio: 3/4;
-  max-height: 60vh
+  max-height: 70vh
 }
 
 .photoVisual[aria-disabled="true"] {
@@ -452,7 +452,7 @@ body {
   border: 0;
   background: transparent;
   color: #ffbd75;
-  font: 28px/1 Arial, sans-serif;
+  font: 42px/1 Arial, sans-serif;
   cursor: pointer
 }
 
