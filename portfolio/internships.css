@@ -1,0 +1,499 @@
+* {
+  box-sizing: border-box
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: #000;
+  color: #fff
+}
+
+body {
+  overflow: hidden;
+  font-family: Arial, sans-serif
+}
+
+.particleField {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none
+}
+
+.homeLink {
+  position: fixed;
+  z-index: 2;
+  top: 24px;
+  left: 24px;
+  color: #fff;
+  font: 0.9rem "Ultra", serif;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase
+}
+
+.homeLink::before {
+  content: "\2190";
+  margin-right: 0.5em;
+  color: #67b4ff;
+  font-family: sans-serif
+}
+
+.homeLink:hover {
+  color: #67b4ff
+}
+
+.introHeading {
+  position: fixed;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.3em;
+  width: min(90vw, 1100px);
+  margin: 0;
+  color: #5aa9ff;
+  font: 400 clamp(1.3rem, 3.8vw, 3rem)/1.2 "Ultra", serif;
+  text-align: center;
+  text-shadow: 0 0 8px #000, 0 0 14px #000;
+  transform: translate(-50%, -50%);
+  pointer-events: none
+}
+
+.introHeading[hidden] {
+  display: none
+}
+
+.introWord {
+  display: inline-flex
+}
+
+.introHeading .rollSlot {
+  height: 1.55em
+}
+
+.internshipPage {
+  position: fixed;
+  inset: 70px 0 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  text-align: center
+}
+
+.internshipPage.expanded {
+  grid-template-columns: 39% 61%
+}
+
+.logoButton {
+  position: relative;
+  display: block;
+  width: min(360px, 75vw);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  visibility: hidden
+}
+
+.expanded .logoButton {
+  width: min(65%, 220px)
+}
+
+.streetLabLogo,
+.bronxLogo {
+  display: block;
+  width: 100%;
+  height: auto
+}
+
+.bronxLogoButton {
+  margin-top: 24px
+}
+
+.expanded .bronxLogoButton {
+  margin-top: 0
+}
+
+.logoArrow {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  display: grid;
+  place-items: center;
+  width: clamp(24px, 10vw, 58px);
+  height: 1.4em;
+  color: #ffbd75;
+  font: 700 clamp(24px, 6vw, 36px)/1 Arial, sans-serif;
+  text-shadow: 0 0 3px #000, 0 0 8px #000, 0 0 12px #ff8c42;
+  transform: translateY(-50%)
+}
+
+.logoArrow[hidden] {
+  display: none
+}
+
+.logoButton:hover {
+  filter: drop-shadow(0 0 8px rgb(103 180 255 / 80%))
+}
+
+.photoPanel {
+  min-width: 0;
+  overflow-y: auto;
+  padding: 20px clamp(12px, 2vw, 30px) 32px;
+  border-right: 1px solid rgb(255 255 255 / 65%)
+}
+
+.photoPanel[hidden],
+.bronxPanel[hidden],
+.logoButton[hidden],
+.bronxDetails[hidden],
+.internshipDescription[hidden],
+.previewPanel[hidden],
+.closeDetails[hidden],
+.mapCaption[hidden],
+.highlightCaption[hidden] {
+  display: none
+}
+
+.bronxPanel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px clamp(12px, 2vw, 30px) 24px;
+  border-right: 1px solid rgb(255 255 255 / 65%)
+}
+
+.bronxArticleTitle {
+  margin: clamp(24px, 5vh, 48px) 0 0;
+  color: #fff;
+  font: 400 clamp(0.9rem, 1.3vw, 1.15rem)/1.4 Georgia, "Times New Roman", serif
+}
+
+.bronxArticleThumbnail {
+  display: block;
+  width: min(100%, 180px);
+  height: auto
+}
+
+.bronxPanel a {
+  color: #fff;
+  font: inherit
+}
+
+.bronxPanel a:hover {
+  color: #67b4ff
+}
+
+.bronxArticleArrow {
+  color: #67b4ff;
+  font-family: Arial, sans-serif
+}
+
+.detailPanel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 18px 24px 36px
+}
+
+.expanded .detailPanel {
+  justify-content: flex-start
+}
+
+.closeDetails {
+  position: absolute;
+  top: 10px;
+  right: 8px;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: 42px/1 Arial, sans-serif;
+  cursor: pointer
+}
+
+.photoGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: clamp(12px, 2.5vw, 32px);
+  align-items: start
+}
+
+.internshipPhoto {
+  position: relative;
+  display: block;
+  width: min(75%, 260px);
+  aspect-ratio: 4/3;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid #fff;
+  background: #151515;
+  cursor: zoom-in;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 65%)
+}
+
+.internshipPhoto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover
+}
+
+.internshipPhoto[data-highlight="soccer"] img {
+  object-fit: contain
+}
+
+.mapPhoto img {
+  object-fit: contain;
+  background: #fff
+}
+
+.internshipPhoto.is-selected,
+.internshipPhoto.is-returning {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none
+}
+
+.internshipPhoto.is-selected img,
+.internshipPhoto.is-returning img,
+.internshipPhoto.is-selected .photoHighlight,
+.internshipPhoto.is-returning .photoHighlight {
+  opacity: 0
+}
+
+.photoHighlight {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s
+}
+
+.photoHighlight path {
+  fill: rgb(255 225 90 / 15%);
+  stroke: #ffe870;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke
+}
+
+.lineHighlight path {
+  fill: none
+}
+
+.internshipPhoto:not(.is-selected):not(.is-returning):hover .photoHighlight,
+.internshipPhoto:not(.is-selected):not(.is-returning):focus-visible .photoHighlight {
+  opacity: 1
+}
+
+.internshipPhoto:hover {
+  outline: 2px solid #67b4ff;
+  outline-offset: 3px
+}
+
+.internshipDescription {
+  max-width: 740px;
+  margin: 28px auto 0;
+  color: #fff;
+  font: 400 clamp(1rem, 1.4vw, 1.15rem)/1.7 Georgia, "Times New Roman", serif;
+  text-shadow: 0 1px 5px #000
+}
+
+.bronxDetails {
+  width: 100%;
+  min-width: 0;
+  max-width: 740px;
+  margin: 28px auto 0;
+  color: #fff;
+  font: 400 clamp(1rem, 1.4vw, 1.15rem)/1.7 Georgia, "Times New Roman", serif;
+  text-shadow: 0 1px 5px #000;
+  overflow-wrap: anywhere
+}
+
+.bronxDetails p {
+  margin: 0
+}
+
+.bronxStats {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(28px, 4vh, 40px);
+  width: 100%;
+  margin: clamp(36px, 7vh, 72px) 0 0;
+  padding: 0;
+  list-style: none;
+  font: 400 clamp(0.85rem, 1.4vw, 1.15rem)/1.4 "Ultra", serif
+}
+
+.bronxStats li {
+  position: relative;
+  max-width: calc(100% - 24px);
+  overflow-wrap: anywhere
+}
+
+.bronxStats .captionBracket {
+  color: #67b4ff
+}
+
+.previewPanel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  margin-top: 24px
+}
+
+.mapCaption {
+  margin: 0;
+  color: #fff;
+  font: 400 clamp(1rem, 1.4vw, 1.15rem)/1.4 Georgia, "Times New Roman", serif
+}
+
+.highlightCaption {
+  position: relative;
+  max-width: min(100% - 24px, 620px);
+  margin: 0 12px;
+  color: #fff;
+  font: 400 clamp(0.85rem, 1.4vw, 1.15rem)/1.4 Georgia, "Times New Roman", serif;
+  text-shadow: 0 1px 5px #000
+}
+
+.captionText {
+  display: block
+}
+
+.captionBracket {
+  position: absolute;
+  top: 50%;
+  font-family: "Ultra", serif;
+  transform: translateY(-50%)
+}
+
+.captionBracketLeft {
+  left: -0.6em
+}
+
+.captionBracketRight {
+  right: -0.6em
+}
+
+.photoVisual {
+  position: relative;
+  display: block;
+  width: min(100%, 420px);
+  aspect-ratio: 4/3;
+  max-height: 50vh;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer
+}
+
+.photoVisual.is-portrait {
+  width: min(100%, 420px, 45vh);
+  aspect-ratio: 3/4;
+  max-height: 60vh
+}
+
+.photoVisual[aria-disabled="true"] {
+  cursor: default
+}
+
+.photoVisualContent {
+  position: absolute;
+  inset: 0;
+  display: block
+}
+
+.photoVisual.is-rotated .photoVisualContent {
+  inset: -16.6667% auto auto 12.5%;
+  width: 75%;
+  height: 133.3333%;
+  transform: rotate(-90deg)
+}
+
+.enlargedPhoto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain
+}
+
+.photoVisual .photoHighlight {
+  opacity: 1
+}
+
+.galleryArrow {
+  flex: none;
+  width: min(160px, 100%);
+  height: 96px;
+  padding: 0 0 32px;
+  border: 0;
+  background: transparent;
+  color: #ffbd75;
+  font: 28px/1 Arial, sans-serif;
+  cursor: pointer
+}
+
+.nextPhoto.afterChalk {
+  width: min(280px, 100%);
+  height: 128px;
+  padding-bottom: 64px
+}
+
+.galleryArrow[hidden] {
+  display: none
+}
+
+.homeLink:focus-visible,
+.logoButton:focus-visible,
+.closeDetails:focus-visible,
+.internshipPhoto:focus-visible,
+.photoVisual:focus-visible,
+.galleryArrow:focus-visible,
+.bronxPanel a:focus-visible {
+  outline: 3px solid #67b4ff;
+  outline-offset: 5px
+}
+
+@media(max-width:600px) {
+  .internshipPage.expanded {
+    grid-template-columns: 40% 60%
+  }
+
+  .photoPanel,
+  .bronxPanel {
+    padding: 12px
+  }
+
+  .detailPanel {
+    padding: 12px 12px 28px
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .photoHighlight {
+    transition: none
+  }
+}

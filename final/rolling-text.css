@@ -1,4 +1,0 @@
-.brandSlot{position:relative;display:inline-block;flex:0 0 auto;height:2.8em;overflow:hidden;text-align:center;vertical-align:top;perspective:700px;transform-style:preserve-3d}
-.brandReel{position:absolute;inset:0;transform-style:preserve-3d}
-.brandLetter{position:absolute;top:50%;left:50%;display:block;font-family:inherit;font-size:inherit;font-weight:inherit;line-height:1.15em;white-space:pre;backface-visibility:hidden;transform:translate(-50%,-50%) rotateX(var(--angle)) translateZ(var(--radius)) scaleX(var(--squash-x,1)) scaleY(var(--squash-y,1))}
-.brandMeasure{position:absolute;visibility:hidden;white-space:nowrap}
