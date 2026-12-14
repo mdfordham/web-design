@@ -1,0 +1,286 @@
+.photo-marker {
+  position: relative;
+  width: 46px;
+  height: 60px
+}
+
+.photo-marker img {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 3px;
+  width: 40px;
+  height: 40px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 45%)
+}
+
+.photo-marker::after {
+  position: absolute;
+  z-index: 0;
+  bottom: 3px;
+  left: 13px;
+  width: 0;
+  height: 0;
+  border: 10px solid transparent;
+  border-top-color: #fff;
+  content: ""
+}
+
+.photo-lightbox:not([open]) {
+  display: none
+}
+
+.photo-lightbox {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 24px;
+  border: 0;
+  background: transparent;
+  color: #fff
+}
+
+.photo-lightbox::backdrop {
+  background: rgb(0 0 0 / 85%)
+}
+
+.photo-lightbox img {
+  display: block;
+  max-width: min(92vw, 1100px);
+  max-height: calc(100vh - 96px);
+  object-fit: contain
+}
+
+.photo-lightbox p {
+  margin: 0;
+  font: 600 1rem/1.2 sans-serif;
+  text-align: center
+}
+
+.photo-lightbox-hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap
+}
+
+.leaflet-container.map-custom-cursor-active {
+  cursor: none
+}
+
+.map-custom-cursor {
+  position: fixed;
+  z-index: 20001;
+  top: 0;
+  left: 0;
+  width: 40px;
+  height: 40px;
+  pointer-events: none
+}
+
+.map-custom-cursor[hidden] {
+  display: none
+}
+
+.map-custom-cursor svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: center
+}
+
+.map-heading {
+  position: fixed;
+  z-index: 21000;
+  top: 24px;
+  right: 24px;
+  display: grid;
+  justify-items: center;
+  width: max-content;
+  max-width: calc(100vw - 80px);
+  font: 400 clamp(18px, 2.4vw, 36px)/1.2 "Ultra", serif;
+  pointer-events: none
+}
+
+.map-heading-spacer {
+  grid-area: 1 / 1;
+  min-width: 0;
+  visibility: hidden
+}
+
+.map-home-link {
+  position: relative;
+  grid-area: 1 / 1;
+  min-width: 0;
+  max-width: 100%;
+  color: #000;
+  font: inherit;
+  pointer-events: auto
+}
+
+.map-home-link,
+.map-home-link:hover,
+.map-home-link:focus,
+.map-home-link:active {
+  text-decoration: none
+}
+
+.map-label {
+  display: inline-flex;
+  white-space: nowrap
+}
+
+.map-home-link .map-label {
+  display: flex;
+  flex-wrap: wrap;
+  white-space: normal
+}
+
+.map-heading-bracket {
+  position: absolute;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none
+}
+
+.map-bracket-left {
+  left: -0.35em
+}
+
+.map-bracket-right {
+  right: -0.35em
+}
+
+.map-label .rollSlot {
+  height: 1.4em
+}
+
+.map-home-link:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: 3px
+}
+
+.back-to-map,
+.back-to-photos {
+  position: fixed;
+  z-index: 21000;
+  top: 12px;
+  left: clamp(52px, 5.5vw, 90px);
+  border: 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.3rem;
+  background: rgb(0 0 0 / 80%);
+  color: #fff;
+  font: 600 0.95rem/1.2 sans-serif;
+  cursor: pointer
+}
+
+.back-to-photos {
+  left: auto;
+  right: 12px
+}
+
+.back-to-map:focus-visible,
+.back-to-photos:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px
+}
+
+@media (max-width:420px) {
+
+  .back-to-map,
+  .back-to-photos {
+    padding: 0.4rem 0.5rem;
+    font-size: 0.75rem
+  }
+}
+
+.photo-grid {
+  box-sizing: border-box;
+  width: min(92vw, 1100px);
+  max-width: none;
+  max-height: 90vh;
+  padding: 20px;
+  border: 0;
+  background: #111;
+  color: #fff
+}
+
+.photo-grid::backdrop {
+  background: rgb(0 0 0 / 80%)
+}
+
+.photo-grid header {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 20px
+}
+
+.photo-grid header button {
+  border: 0;
+  padding: 8px 0;
+  background: transparent;
+  color: #fff;
+  font: 400 1.4rem/1.2 "Ultra", serif;
+  outline: 0;
+  cursor: pointer
+}
+
+.photo-grid header .rollSlot {
+  height: 1.4em
+}
+
+.photo-grid-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+  gap: 18px;
+  padding: 8px
+}
+
+.photo-grid-item {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.2s ease
+}
+
+.photo-grid-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover
+}
+
+.photo-grid-item:hover,
+.photo-grid-item:focus-visible {
+  z-index: 1;
+  transform: scale(1.1)
+}
+
+.photo-grid-item:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .photo-grid-item {
+    transition: none
+  }
+}
