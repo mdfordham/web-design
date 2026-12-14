@@ -21,7 +21,7 @@ const cards = photoFiles.map((filename) => {
   card.type = "button";
   card.className = "photoCard";
   card.setAttribute("aria-label", `View ${label}`);
-  image.src = `my_photos/${filename}`;
+  image.src = `photo-thumbnails/${filename}`;
   image.alt = label;
   image.draggable = false;
   const back = document.createElement("div");
@@ -278,6 +278,7 @@ function showPreview(card, flipIn = false, pin = false) {
   } else {
     const image = card.querySelector("img");
     const previewImage = image.cloneNode();
+    previewImage.src = `my_photos/${photoFiles[cards.indexOf(card)]}`;
     previewImage.alt = image.alt;
     preview.append(previewImage);
     preview.setAttribute("role", "img");
