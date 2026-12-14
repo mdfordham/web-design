@@ -375,7 +375,7 @@ html, body {
 
 .message {
   display: block;
-  width: min(12rem, 80vw)
+  width: min(16rem, 80vw)
 }
 
 .message svg {
@@ -384,7 +384,7 @@ html, body {
   height: auto;
   overflow: visible;
   fill: currentColor;
-  font: 400 80px "Urbanist", sans-serif
+  font: 400 54px "Urbanist", sans-serif
 }
 
 .message path {
@@ -448,8 +448,5 @@ html, body {
     font-size: 0.75rem
   }
 
-  .message {
-    width: min(9.5rem, 80vw)
-  }
 }
 

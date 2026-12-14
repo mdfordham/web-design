@@ -180,7 +180,10 @@ function showSurveyPrompt() {
     xPercent: 0,
     duration: 0.7,
     ease: "power2.out"
-  }, 0).fromTo(surveyPrompt, {
+  }, 0).to(surveyPromptBrackets, {
+    autoAlpha: 0,
+    duration: 0.25
+  }, 0.7).fromTo(surveyPrompt, {
     autoAlpha: 0
   }, {
     autoAlpha: 1,
