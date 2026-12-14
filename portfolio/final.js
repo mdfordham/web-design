@@ -10,7 +10,6 @@ const compassNeedle = document.querySelector(".needle");
 const compassNeedleOffset = -42;
 const compassGlow = document.querySelector(".glow");
 const surveyPrompt = document.querySelector(".survey");
-const surveyPromptText = document.querySelector(".message");
 const surveyCurve = document.querySelector("#arc");
 const surveyPromptBrackets = surveyPrompt.querySelectorAll(".surround");
 const nameLabel = "MJ Donawa";
@@ -158,7 +157,6 @@ function showSurveyPrompt() {
   surveyPromptDismissed = false;
   surveyPrompt.classList.remove("attention");
   gsap.set(surveyPromptBrackets, { autoAlpha: 1 });
-  gsap.set(surveyPromptText, { clipPath: "inset(-0.2em 0%)" });
   surveyPromptAnimation = gsap.timeline({
     onComplete: () => {
       surveyPrompt.disabled = false;
