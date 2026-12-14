@@ -158,7 +158,7 @@ function showSurveyPrompt() {
   surveyPromptDismissed = false;
   surveyPrompt.classList.remove("attention");
   gsap.set(surveyPromptBrackets, { autoAlpha: 1 });
-  gsap.set(surveyPromptText, { clipPath: "inset(-0.2em 50%)" });
+  gsap.set(surveyPromptText, { clipPath: "inset(-0.2em 0%)" });
   surveyPromptAnimation = gsap.timeline({
     onComplete: () => {
       surveyPrompt.disabled = false;
@@ -182,20 +182,12 @@ function showSurveyPrompt() {
     xPercent: 0,
     duration: 0.7,
     ease: "power2.out"
-  }, 0).to(surveyPromptText, {
-    clipPath: "inset(-0.2em 0%)",
-    duration: 0.7,
-    ease: "power2.out"
   }, 0).fromTo(surveyPrompt, {
     autoAlpha: 0
   }, {
     autoAlpha: 1,
     duration: 0.2
-  }, 0).to(surveyPromptBrackets, {
-    autoAlpha: 0,
-    duration: 0.3,
-    ease: "power1.out"
-  }, 0.95).to(surveyCurve, {
+  }, 0).to(surveyCurve, {
     attr: { d: "M 20 155 Q 320 -35 620 155" },
     duration: 0.85,
     ease: "power2.inOut"
