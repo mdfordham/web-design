@@ -112,7 +112,11 @@ function resizeParticles() {
 }
 
 function getTextClearance() {
-  const text = !bronxDetails.hidden ? bronxDetails : !description.hidden ? description : !previewPanel.hidden ? (!mapCaption.hidden ? mapCaption : !highlightCaption.hidden ? highlightCaption : null) : null;
+  let text = null;
+  if (!bronxDetails.hidden) text = bronxDetails;
+  else if (!description.hidden) text = description;
+  else if (!previewPanel.hidden && !mapCaption.hidden) text = mapCaption;
+  else if (!previewPanel.hidden && !highlightCaption.hidden) text = highlightCaption;
   if (!expanded || !text) return null;
   const rect = text.getBoundingClientRect();
   const panel = detailPanel.getBoundingClientRect();
@@ -254,32 +258,23 @@ function drawParticles() {
 
 function showLogoArrows() {
   arrowAnimation?.kill();
-  logoArrows.forEach(arrow => {
-    arrow.hidden = false;
-  });
-  arrowAnimation = gsap.timeline();
-  logoArrows.forEach(arrow => {
-    if (reducedMotion.matches) {
-      gsap.set(arrow, {
-        clearProps: "clipPath"
-      });
-      return;
-    }
-    arrowAnimation.fromTo(arrow, {
-      clipPath: "inset(0 50%)"
-    }, {
-      clipPath: "inset(0 0%)",
-      duration: 0.8,
-      ease: "power2.out"
-    }, 0);
+  logoArrows.forEach(arrow => { arrow.hidden = false; });
+  if (reducedMotion.matches) {
+    gsap.set(logoArrows, { clearProps: "clipPath" });
+    return;
+  }
+  arrowAnimation = gsap.fromTo(logoArrows, {
+    clipPath: "inset(0 50%)"
+  }, {
+    clipPath: "inset(0 0%)",
+    duration: 0.8,
+    ease: "power2.out"
   });
 }
 
 function hideLogoArrows() {
   arrowAnimation?.kill();
-  logoArrows.forEach(arrow => {
-    arrow.hidden = true;
-  });
+  logoArrows.forEach(arrow => { arrow.hidden = true; });
 }
 
 function offsetFrom(start, end) {
@@ -291,25 +286,22 @@ function offsetFrom(start, end) {
   };
 }
 
-function openDetails() {
-  if (transitioning || expanded) return;
+function beginOpening(name, button, otherButton, panel, details) {
   transitioning = true;
   expanded = true;
-  activeInternship = "streetLab";
-  logoButton.setAttribute("aria-expanded", "true");
-  logoButton.setAttribute("aria-label", "Close Street Lab details");
-  const start = logoButton.getBoundingClientRect();
-  bronxLogoButton.hidden = true;
+  activeInternship = name;
+  const label = name === "bronx" ? "Bronx Lacrosse" : "Street Lab";
+  button.setAttribute("aria-expanded", "true");
+  button.setAttribute("aria-label", `Close ${label} details`);
+  const start = button.getBoundingClientRect();
+  otherButton.hidden = true;
   hideLogoArrows();
   page.classList.add("expanded");
-  photoPanel.hidden = false;
-  description.hidden = false;
-  startGallery.hidden = false;
+  panel.hidden = false;
+  details.hidden = false;
   closeDetailsButton.hidden = false;
-  photoPanel.scrollTop = 0;
+  panel.scrollTop = 0;
   detailPanel.scrollTop = 0;
-  const logoEnd = logoButton.getBoundingClientRect();
-  const duration = reducedMotion.matches ? 0 : 0.85;
   particleTarget = detailPanel;
   if (reducedMotion.matches) drawParticles();
   gsap.to(particleState, {
@@ -317,21 +309,58 @@ function openDetails() {
     duration: reducedMotion.matches ? 0 : 1.2,
     ease: "power2.out"
   });
+  return start;
+}
+
+function animateOpeningLogo(timeline, button, start, duration) {
+  timeline.fromTo(button, offsetFrom(start, button.getBoundingClientRect()), {
+    x: 0, y: 0, scaleX: 1, scaleY: 1,
+    duration,
+    ease: "power3.inOut",
+    clearProps: "transform"
+  }, 0);
+}
+
+function finishClosing(button, label) {
+  expanded = false;
+  transitioning = false;
+  activeInternship = null;
+  button.setAttribute("aria-expanded", "false");
+  button.setAttribute("aria-label", `Open ${label}`);
+  showLogoArrows();
+  if (reducedMotion.matches) drawParticles();
+  button.focus({ preventScroll: true });
+}
+
+function animateClosingLogo(button, otherButton, panel, label) {
+  const startBeforeHide = button.getBoundingClientRect();
+  panel.hidden = true;
+  gsap.set(panel, { clearProps: "opacity,visibility,transform" });
+  const start = panel === photoPanel ? button.getBoundingClientRect() : startBeforeHide;
+  page.classList.remove("expanded");
+  otherButton.hidden = false;
+  const end = button.getBoundingClientRect();
+  gsap.fromTo(button, offsetFrom(start, end), {
+    x: 0, y: 0, scaleX: 1, scaleY: 1,
+    duration: reducedMotion.matches ? 0 : 0.6,
+    ease: "power3.inOut",
+    clearProps: "transform",
+    onComplete: () => finishClosing(button, label)
+  });
+}
+
+function openDetails() {
+  if (transitioning || expanded) return;
+  const start = beginOpening("streetLab", logoButton, bronxLogoButton, photoPanel, description);
+  startGallery.hidden = false;
+  const duration = reducedMotion.matches ? 0 : 0.85;
   const timeline = gsap.timeline({
     onComplete: () => {
       photoPanel.inert = false;
       transitioning = false;
     }
   });
-  timeline.fromTo(logoButton, offsetFrom(start, logoEnd), {
-    x: 0,
-    y: 0,
-    scaleX: 1,
-    scaleY: 1,
-    duration,
-    ease: "power3.inOut",
-    clearProps: "transform"
-  }, 0);
+  animateOpeningLogo(timeline, logoButton, start, duration);
   photos.forEach((photo, index) => {
     const end = photo.getBoundingClientRect();
     timeline.fromTo(photo, {
@@ -379,20 +408,7 @@ function closeDetails() {
   const flying = photos.flatMap(photo => {
     const rect = photo.getBoundingClientRect();
     if (rect.bottom <= panelBounds.top || rect.top >= panelBounds.bottom) return [];
-    const image = photo.querySelector("img").cloneNode();
-    image.alt = "";
-    Object.assign(image.style, {
-      position: "fixed",
-      zIndex: "10",
-      pointerEvents: "none",
-      objectFit: "cover",
-      left: `${rect.left}px`,
-      top: `${rect.top}px`,
-      width: `${rect.width}px`,
-      height: `${rect.height}px`
-    });
-    document.body.append(image);
-    return [image];
+    return [createFlyingImage(photo.querySelector("img"), rect, "cover", 10)];
   });
   gsap.set(photoPanel, {
     opacity: 0
@@ -405,35 +421,7 @@ function closeDetails() {
   });
   const finish = () => {
     flying.forEach(image => image.remove());
-    photoPanel.hidden = true;
-    gsap.set(photoPanel, {
-      clearProps: "opacity"
-    });
-    const start = logoButton.getBoundingClientRect();
-    page.classList.remove("expanded");
-    bronxLogoButton.hidden = false;
-    const end = logoButton.getBoundingClientRect();
-    gsap.fromTo(logoButton, offsetFrom(start, end), {
-      x: 0,
-      y: 0,
-      scaleX: 1,
-      scaleY: 1,
-      duration: reducedMotion.matches ? 0 : 0.6,
-      ease: "power3.inOut",
-      clearProps: "transform",
-      onComplete: () => {
-        expanded = false;
-        transitioning = false;
-        activeInternship = null;
-        logoButton.setAttribute("aria-expanded", "false");
-        logoButton.setAttribute("aria-label", "Open Street Lab");
-        showLogoArrows();
-        if (reducedMotion.matches) drawParticles();
-        logoButton.focus({
-          preventScroll: true
-        });
-      }
-    });
+    animateClosingLogo(logoButton, bronxLogoButton, photoPanel, "Street Lab");
   };
   if (!flying.length || reducedMotion.matches) {
     finish();
@@ -454,44 +442,15 @@ function closeDetails() {
 
 function openBronxDetails() {
   if (transitioning || expanded) return;
-  transitioning = true;
-  expanded = true;
-  activeInternship = "bronx";
-  bronxLogoButton.setAttribute("aria-expanded", "true");
-  bronxLogoButton.setAttribute("aria-label", "Close Bronx Lacrosse details");
-  const start = bronxLogoButton.getBoundingClientRect();
-  logoButton.hidden = true;
-  hideLogoArrows();
-  page.classList.add("expanded");
-  bronxPanel.hidden = false;
-  bronxDetails.hidden = false;
-  closeDetailsButton.hidden = false;
-  bronxPanel.scrollTop = 0;
-  detailPanel.scrollTop = 0;
-  const end = bronxLogoButton.getBoundingClientRect();
+  const start = beginOpening("bronx", bronxLogoButton, logoButton, bronxPanel, bronxDetails);
   const duration = reducedMotion.matches ? 0 : 0.85;
-  particleTarget = detailPanel;
-  if (reducedMotion.matches) drawParticles();
-  gsap.to(particleState, {
-    condense: 0.65,
-    duration: reducedMotion.matches ? 0 : 1.2,
-    ease: "power2.out"
-  });
   const timeline = gsap.timeline({
     onComplete: () => {
       bronxPanel.inert = false;
       transitioning = false;
     }
   });
-  timeline.fromTo(bronxLogoButton, offsetFrom(start, end), {
-    x: 0,
-    y: 0,
-    scaleX: 1,
-    scaleY: 1,
-    duration,
-    ease: "power3.inOut",
-    clearProps: "transform"
-  }, 0);
+  animateOpeningLogo(timeline, bronxLogoButton, start, duration);
   timeline.fromTo(bronxPanel, {
     x: -40,
     autoAlpha: 0
@@ -531,37 +490,7 @@ function closeBronxDetails() {
     autoAlpha: 0,
     duration: reducedMotion.matches ? 0 : 0.45,
     ease: "power2.in",
-    onComplete: () => {
-      const start = bronxLogoButton.getBoundingClientRect();
-      bronxPanel.hidden = true;
-      gsap.set(bronxPanel, {
-        clearProps: "transform,opacity,visibility"
-      });
-      page.classList.remove("expanded");
-      logoButton.hidden = false;
-      const end = bronxLogoButton.getBoundingClientRect();
-      gsap.fromTo(bronxLogoButton, offsetFrom(start, end), {
-        x: 0,
-        y: 0,
-        scaleX: 1,
-        scaleY: 1,
-        duration: reducedMotion.matches ? 0 : 0.6,
-        ease: "power3.inOut",
-        clearProps: "transform",
-        onComplete: () => {
-          expanded = false;
-          transitioning = false;
-          activeInternship = null;
-          bronxLogoButton.setAttribute("aria-expanded", "false");
-          bronxLogoButton.setAttribute("aria-label", "Open Bronx Lacrosse");
-          showLogoArrows();
-          if (reducedMotion.matches) drawParticles();
-          bronxLogoButton.focus({
-            preventScroll: true
-          });
-        }
-      });
-    }
+    onComplete: () => animateClosingLogo(bronxLogoButton, logoButton, bronxPanel, "Bronx Lacrosse")
   });
 }
 
@@ -619,20 +548,25 @@ function showLogo() {
   });
 }
 
-function addFlight(timeline, start, end, source, flying) {
+function createFlyingImage(source, bounds, objectFit, zIndex) {
   const image = source.cloneNode();
   image.alt = "";
-  Object.assign(image.style, {
-    position: "fixed",
-    zIndex: "20",
-    pointerEvents: "none",
-    objectFit: "contain",
-    left: `${start.left}px`,
-    top: `${start.top}px`,
-    width: `${start.width}px`,
-    height: `${start.height}px`
-  });
   document.body.append(image);
+  gsap.set(image, {
+    position: "fixed",
+    zIndex,
+    pointerEvents: "none",
+    objectFit,
+    left: bounds.left,
+    top: bounds.top,
+    width: bounds.width,
+    height: bounds.height
+  });
+  return image;
+}
+
+function addFlight(timeline, start, end, source, flying) {
+  const image = createFlyingImage(source, start, "contain", 20);
   flying.push(image);
   timeline.to(image, {
     left: end.left,

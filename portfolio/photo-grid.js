@@ -196,15 +196,10 @@ function setupPhotoGrid(map, clusters) {
   }
 
   function finishMapHeading() {
-    var previous = labelTimelines.get(homeLink);
-    if (previous) {
-      previous.kill();
-      labelTimelines.delete(homeLink);
-    }
     var label = homeLink.querySelector(".map-label");
     var brackets = homeLink.querySelectorAll(".map-heading-bracket");
-    label.textContent = "Travel back home";
-    homeLink.setAttribute("aria-label", label.textContent);
+    homeLink.setAttribute("aria-label", "Travel back home");
+    finishMapLabel(homeLink);
     gsap.set(brackets, {
       autoAlpha: 0
     });

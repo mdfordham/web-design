@@ -1,38 +1,11 @@
 function buildDiceCube() {
   const faces = [
-    ["Front", [
-      [1, 3],
-      [2, 2],
-      [3, 1]
-    ]],
-    ["Back", [
-      [2, 2]
-    ]],
-    ["Right", [
-      [1, 3],
-      [3, 1]
-    ]],
-    ["Left", [
-      [1, 1],
-      [1, 3],
-      [2, 2],
-      [3, 1],
-      [3, 3]
-    ]],
-    ["Top", [
-      [1, 1],
-      [1, 3],
-      [3, 1],
-      [3, 3]
-    ]],
-    ["Bottom", [
-      [1, 1],
-      [2, 1],
-      [3, 1],
-      [1, 3],
-      [2, 3],
-      [3, 3]
-    ]]
+    ["Front", [[1, 3], [2, 2], [3, 1]]],
+    ["Back", [[2, 2]]],
+    ["Right", [[1, 3], [3, 1]]],
+    ["Left", [[1, 1], [1, 3], [2, 2], [3, 1], [3, 3]]],
+    ["Top", [[1, 1], [1, 3], [3, 1], [3, 3]]],
+    ["Bottom", [[1, 1], [2, 1], [3, 1], [1, 3], [2, 3], [3, 3]]]
   ];
   faces.forEach(([position, pips]) => {
     const face = document.createElement("div");
@@ -211,6 +184,81 @@ function animateExtraWords(selectedText = null) {
   });
 }
 
+const curvedNamePath = "M 28 210 Q 320 24 612 210";
+
+function renderCurvedName(phrase, straight = false) {
+  const namespace = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(namespace, "svg");
+  const path = document.createElementNS(namespace, "path");
+  const text = document.createElementNS(namespace, "text");
+  const textPath = document.createElementNS(namespace, "textPath");
+  svg.setAttribute("viewBox", "0 0 640 240");
+  svg.setAttribute("aria-hidden", "true");
+  path.id = "nameCurve";
+  path.setAttribute("d", straight ? "M 28 150 Q 320 150 612 150" : curvedNamePath);
+  text.setAttribute("text-anchor", "middle");
+  textPath.setAttribute("href", "#nameCurve");
+  textPath.setAttribute("startOffset", "50%");
+  textPath.textContent = nameLabel;
+  text.append(textPath);
+  svg.append(path, text);
+  phrase.classList.add("curvedName");
+  phrase.replaceChildren(svg);
+  return path;
+}
+
+function animateNameCurve(phrase) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    phrase.style.removeProperty("--phrase-scale");
+    renderCurvedName(phrase);
+    return;
+  }
+  const letters = [...phrase.querySelectorAll(".rollLetter:last-child")]
+    .filter((letter) => letter.textContent.trim());
+  const bounds = letters.map((letter) => letter.getBoundingClientRect());
+  const left = Math.min(...bounds.map((rect) => rect.left));
+  const right = Math.max(...bounds.map((rect) => rect.right));
+  const top = Math.min(...bounds.map((rect) => rect.top));
+  const bottom = Math.max(...bounds.map((rect) => rect.bottom));
+  const curved = document.createElement("span");
+  curved.className = "namePhrase";
+  curved.setAttribute("aria-hidden", "true");
+  const path = renderCurvedName(curved, true);
+  nameText.append(curved);
+  const text = curved.querySelector("text");
+  const width = text.getBoundingClientRect().width;
+  const scale = (right - left) / width;
+  gsap.set(curved, { xPercent: -50, yPercent: -50, scale, autoAlpha: 0 });
+  const flat = text.getBoundingClientRect();
+  const buttonScale = gsap.getProperty(nameButton, "scaleX");
+  gsap.set(curved, {
+    x: ((left + right) / 2 - (flat.left + flat.right) / 2) / buttonScale,
+    y: ((top + bottom) / 2 - (flat.top + flat.bottom) / 2) / buttonScale
+  });
+  gsap.timeline({
+    onComplete: () => {
+      phrase.remove();
+      gsap.set(curved, { clearProps: "transform,opacity,visibility" });
+    }
+  }).to(phrase, {
+    autoAlpha: 0,
+    duration: 0.18
+  }, 0).to(curved, {
+    autoAlpha: 1,
+    duration: 0.18
+  }, 0).to(curved, {
+    x: 0,
+    y: 0,
+    scale: 1,
+    duration: 0.9,
+    ease: "power2.inOut"
+  }, 0.12).to(path, {
+    attr: { d: curvedNamePath },
+    duration: 0.9,
+    ease: "power2.inOut"
+  }, 0.12);
+}
+
 function animateName() {
   const firstPhrase = "Urban Designer";
   nameText.style.visibility = "hidden";
@@ -282,6 +330,8 @@ function animateName() {
     });
     nameText.replaceChildren(phrase);
     nameText.style.visibility = "visible";
+    const widestPhrase = slots.reduce((total, { width }) => total + width, 0);
+    phrase.style.setProperty("--phrase-scale", Math.min(1, Math.max(0, window.innerWidth - 24) / widestPhrase));
 
     function spin(reel, slot, index, timeline, start, fromRotation, endRotation, fromWidth, targetWidth) {
       const duration = 0.75 + index * 0.014;
@@ -368,9 +418,7 @@ function animateName() {
         duration: 0.45,
         ease: "power2.out"
       }, 1.2);
-      roll.call(() => {
-        phrase.textContent = nameLabel;
-      }, [], 1.35);
+      roll.call(() => animateNameCurve(phrase), [], 1.7);
       roll.call(animateExtraWords, [], 1.7);
     }, [], 1.8);
   });

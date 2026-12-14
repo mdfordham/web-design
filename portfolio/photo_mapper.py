@@ -104,13 +104,8 @@ def get_exif_data(image_path):
         for tag, value in exif.items():
             decoded = TAGS.get(tag, tag)
             if decoded == "GPSInfo":
-                gps_data = {}
-                for t in value:
-                    sub_decoded = GPSTAGS.get(t, t)
-                    gps_data[sub_decoded] = value[t]
-                exif_data[decoded] = gps_data
-            else:
-                exif_data[decoded] = value
+                value = {GPSTAGS.get(key, key): item for key, item in value.items()}
+            exif_data[decoded] = value
         return exif_data
     except Exception:
         return None
@@ -134,10 +129,10 @@ def get_lat_lon(exif_data):
     if gps_latitude and gps_latitude_ref and gps_longitude and gps_longitude_ref:
         lat = convert_to_degrees(gps_latitude)
         if gps_latitude_ref != "N":
-            lat = 0 - lat
+            lat = -lat
         lon = convert_to_degrees(gps_longitude)
         if gps_longitude_ref != "E":
-            lon = 0 - lon
+            lon = -lon
         return lat, lon
     return None, None
 
@@ -202,7 +197,7 @@ def create_photo_map(photo_folder, output_html="photo_map.html"):
         <script src="gsap.min.js"></script>
         <script src="rolling-text.js?v=4"></script>
         <link rel="stylesheet" href="photo-map.css?v=7">
-        <script src="photo-grid.js?v=8"></script>
+        <script src="photo-grid.js?v=9"></script>
     """
         )
     )
@@ -247,7 +242,6 @@ def create_photo_map(photo_folder, output_html="photo_map.html"):
     """
         )
     )
-    coordinates_list = []
     photos = []
     valid_extensions = (".jpg", ".jpeg", ".png")
     photo_sources = [(photo_folder, filename) for filename in os.listdir(photo_folder)]
@@ -261,36 +255,36 @@ def create_photo_map(photo_folder, output_html="photo_map.html"):
             "streetscape",
         }:
             continue
-        if filename.lower().endswith(valid_extensions):
-            file_path = os.path.join(folder, filename)
-            exif = get_exif_data(file_path)
-            lat, lon = get_lat_lon(exif)
-            if lat is None or lon is None:
-                lat, lon = PHOTO_LOCATIONS.get(filename, (None, None))
-            if lat and lon:
-                coordinates_list.append([lat, lon])
-                image_url = f"{folder.rstrip('/')}/{quote(filename)}"
-                photos.append(
-                    {
-                        "location": [lat, lon],
-                        "url": image_url,
-                        "title": GALLERY_TITLES.get(
-                            filename, os.path.splitext(filename)[0].strip()
-                        ).replace(".", ""),
-                        "filename": filename,
-                        "region": (
-                            "europe"
-                            if filename in EUROPE_PHOTOS
-                            else "mexico" if filename in MEXICO_PHOTOS else "other"
-                        ),
-                    }
-                )
-                print(f"Mapped: {filename} at ({lat}, {lon})")
-            else:
-                print(f"Skipped (No GPS data): {filename}")
-    if coordinates_list:
+        if not filename.lower().endswith(valid_extensions):
+            continue
+        file_path = os.path.join(folder, filename)
+        lat, lon = get_lat_lon(get_exif_data(file_path))
+        if lat is None or lon is None:
+            lat, lon = PHOTO_LOCATIONS.get(filename, (None, None))
+        if not lat or not lon:
+            print(f"Skipped (No GPS data): {filename}")
+            continue
+
+        region = "other"
+        if filename in EUROPE_PHOTOS:
+            region = "europe"
+        elif filename in MEXICO_PHOTOS:
+            region = "mexico"
+        photos.append(
+            {
+                "location": [lat, lon],
+                "url": f"{folder.rstrip('/')}/{quote(filename)}",
+                "title": GALLERY_TITLES.get(
+                    filename, os.path.splitext(filename)[0].strip()
+                ).replace(".", ""),
+                "filename": filename,
+                "region": region,
+            }
+        )
+        print(f"Mapped: {filename} at ({lat}, {lon})")
+    if photos:
         marker_cluster.add_child(PhotoMarkers(photos))
-        mymap.fit_bounds(coordinates_list, padding=(48, 48))
+        mymap.fit_bounds([photo["location"] for photo in photos], padding=(48, 48))
         mymap.save(output_html)
         print(f"\nSuccess! Map saved as '{output_html}'. Open it in any browser.")
     else:
@@ -300,5 +294,4 @@ def create_photo_map(photo_folder, output_html="photo_map.html"):
 
 
 if __name__ == "__main__":
-    YOUR_PHOTO_FOLDER = "./my_photos"
-    create_photo_map(YOUR_PHOTO_FOLDER)
+    create_photo_map("./my_photos")

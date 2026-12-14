@@ -28,11 +28,12 @@ function getScatterLayouts() {
   const extrasHeight = parseFloat(getComputedStyle(menu).fontSize) * 5.56;
   const extrasGap = parseFloat(getComputedStyle(nameButton).fontSize) * 0.4;
   const extrasClearance = parseFloat(getComputedStyle(menu).fontSize) * 1.25;
+  const upperClearance = parseFloat(getComputedStyle(nameButton).fontSize) * 1.25 + 55;
+  const lowerClearance = parseFloat(getComputedStyle(menu).fontSize) * 1.5;
   const lowerHeight = extrasGap + extrasHeight;
-  const titleCenterX = viewportWidth / 2;
-  const titleCenterY = viewportHeight * 0.48 - lowerHeight / 2 + extrasHeight / 2 + extrasClearance / 2;
-  const titleWidth = nameButton.offsetWidth * 0.55;
-  const titleHeight = nameButton.offsetHeight * 0.55 + lowerHeight + extrasClearance;
+  const titleCenterY = viewportHeight * 0.48 - lowerHeight / 2 + extrasHeight / 2 + extrasClearance / 2 + (lowerClearance - upperClearance) / 2;
+  const titleWidth = Math.max(nameButton.offsetWidth * 0.55, parseFloat(getComputedStyle(menu).fontSize) * 11.5, dicePrompt.offsetWidth);
+  const titleHeight = nameButton.offsetHeight * 0.55 + lowerHeight + extrasClearance + upperClearance + lowerClearance;
   const gap = Math.max(2, Math.min(5, viewportWidth * 0.006));
   const random = Math.random;
   let scale = Math.min(Math.min(180, Math.max(60, viewportWidth * 0.14)) / cardWidth, viewportHeight * 0.2 / cardHeight, getStackScale());
@@ -63,7 +64,7 @@ function getScatterLayouts() {
       for (let attempt = 0; attempt < 450; attempt += 1) {
         const x = (random() * 2 - 1) * maxX;
         const y = (random() * 2 - 1) * maxY;
-        const overlapsTitle = Math.abs(x - (titleCenterX - viewportWidth / 2)) < (titleWidth + envelopeWidth) / 2 + gap && Math.abs(y - (titleCenterY - viewportHeight / 2)) < (titleHeight + envelopeHeight) / 2 + gap;
+        const overlapsTitle = Math.abs(x) < (titleWidth + envelopeWidth) / 2 + gap && Math.abs(y - (titleCenterY - viewportHeight / 2)) < (titleHeight + envelopeHeight) / 2 + gap;
         if (overlapsTitle) {
           continue;
         }

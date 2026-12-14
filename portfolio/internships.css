@@ -126,11 +126,14 @@ body {
   display: grid;
   place-items: center;
   width: clamp(24px, 10vw, 58px);
-  height: 1.4em;
+  height: clamp(24px, 6vw, 36px);
   color: #ffbd75;
-  font: 700 clamp(24px, 6vw, 36px)/1 Arial, sans-serif;
-  text-shadow: 0 0 3px #000, 0 0 8px #000, 0 0 12px #ff8c42;
+  font: 1.6em/1 Arial, sans-serif;
   transform: translateY(-50%)
+}
+
+.logoArrow::before {
+  content: "↗"
 }
 
 .logoArrow[hidden] {
@@ -194,8 +197,13 @@ body {
 }
 
 .bronxArticleArrow {
-  color: #67b4ff;
-  font: 1.6em/1 Arial, sans-serif
+  color: #ffbd75;
+  font: 1.6em/1 Arial, sans-serif;
+}
+
+.bronxArticleArrow::before {
+  content: "↗";
+  font-family: Arial, sans-serif
 }
 
 .detailPanel {
@@ -454,6 +462,11 @@ body {
   color: #ffbd75;
   font: 42px/1 Arial, sans-serif;
   cursor: pointer
+}
+
+.galleryArrow::before {
+  content: "↓";
+  font-family: Arial, sans-serif
 }
 
 .nextPhoto.afterChalk {
