@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Work | MJ Donawa</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="rolling-text.css?v=3">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Ultra&display=swap" rel="stylesheet">
+  <style>
+    .workHome {
+      position: fixed; z-index: 25;
+      top: 24px; left: 24px;
+      color: #fff;
+      font: 0.9rem "Ultra", serif;
+      letter-spacing: 0.08em;
+      text-decoration: none; text-transform: uppercase;
+    }
+    .workHome::before {
+      content: "\2190"; margin-right: 0.5em;
+      color: #67b4ff;
+      font-family: sans-serif;
+    }
+    .workHome:hover, .projectTitle:hover { color: #67b4ff; }
+    .workLayout {
+      position: fixed; inset: 70px 0 0;
+      display: grid; grid-template-columns: 39% 61%;
+      color: #fff9eb; font-family: "Ultra", serif;
+    }
+    .gridPanel {
+      overflow-y: auto; padding: 20px clamp(12px, 2vw, 30px) 32px;
+      border-right: 1px solid rgb(255 255 255 / 65%);
+    }
+    .projectGrid {
+      display: grid; grid-template-columns: minmax(0, 1fr);
+      gap: clamp(12px, 2.5vw, 32px); align-items: start;
+    }
+    .projectItem {
+      display: block; justify-self: center;
+      width: min(75%, 260px); aspect-ratio: 4 / 3;
+      padding: 0; border: 0; background: transparent; cursor: pointer;
+    }
+    .projectItem img, .projectImage {
+      display: block; width: 100%; height: 100%; object-fit: contain;
+      filter: drop-shadow(0 4px 9px rgb(0 0 0 / 55%));
+    }
+    .projectItem.is-selected img { opacity: 0; }
+    .projectItem:hover img { filter: drop-shadow(0 0 8px rgb(103 180 255 / 80%)); }
+    .projectViewer {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 16px; overflow-y: auto; padding: 18px 24px 24px;
+    }
+    .projectViewer[hidden] { display: none; }
+    .projectTitle {
+      display: flex; align-items: center; max-width: 100%;
+      color: #fff9eb; text-align: center; text-decoration: none;
+      font-size: clamp(1rem, 1.75vw, 1.4rem);
+      line-height: 1.3;
+    }
+    .projectTitle::after {
+      content: "\2197"; flex: 0 0 auto; margin-left: 0.45em;
+      color: #67b4ff; font: 1.5em sans-serif;
+    }
+    .projectText {
+      display: flex; flex-wrap: wrap; justify-content: center; column-gap: 0.3em;
+    }
+    .projectWord { display: inline-flex; }
+    .projectText .rollSlot { height: 1.5em; }
+    .projectPreview {
+      display: block; flex: 1 1 auto; width: min(100%, 420px);
+      min-height: 160px; max-height: 50vh;
+    }
+    .nextProject {
+      flex: 0 0 auto; width: min(160px, 100%); height: 96px;
+      padding: 0 0 32px; border: 0; background: transparent; cursor: pointer;
+      color: #67b4ff; font: 28px/1 sans-serif;
+    }
+    .nextProject:disabled { opacity: 0.35; cursor: default; }
+    .workHome:focus-visible, .projectItem:focus-visible, .projectTitle:focus-visible,
+    .projectPreview:focus-visible, .nextProject:focus-visible {
+      outline: 2px solid #fff; outline-offset: 4px;
+    }
+    @media (max-width: 600px) {
+      .workLayout { grid-template-columns: 40% 60%; }
+      .projectViewer { gap: 10px; padding: 12px 12px 20px; }
+      .projectPreview { min-height: 120px; max-height: 50vh; }
+      .projectTitle { font-size: 0.9rem; }
+      .projectTitle::after { color: #ffbd75; }
+    }
+  </style>
+</head>
+<body>
+  <a class="workHome" href="index.html?from=work">Home</a>
+  <main class="workLayout">
+    <section class="gridPanel" aria-label="Work projects">
+      <div class="projectGrid">
+        <button class="projectItem" type="button" aria-label="Vision: Astrodome: The Ideas and Implications of Urban Development in a Car-Centric Metropolitan Area" data-pdf="Vision_%20Astrodome%20Writing%20Sample.pdf" aria-pressed="false">
+          <img src="images/Vision_%20Astrodome%20Writing%20Sample.pdf.png" alt="">
+        </button>
+        <button class="projectItem" type="button" aria-label="Bronx Lacrosse and the Necessity of Nonprofits in the Bronx" data-pdf="Internship%20Seminar%20Sample-%20Marli%20Donawa.pdf" aria-pressed="false">
+          <img src="images/Internship%20Seminar%20Sample-%20Marli%20Donawa.pdf.png" alt="">
+        </button>
+        <button class="projectItem" type="button" aria-label="Architectual Design Class- Final Portfolio" data-pdf="Final%20Portfolio%20Arch%20adds.pdf" aria-pressed="false">
+          <img src="images/Final%20Portfolio%20Arch%20adds.pdf.png" alt="">
+        </button>
+        <button class="projectItem" type="button" aria-label="Lincoln Center Site Analysis: A Focus on Sound" data-pdf="Lincoln%20Center%20Illustrator%20Dry%20run-%20Marli.pdf" aria-pressed="false">
+          <img src="images/Lincoln%20Center%20Illustrator%20Dry%20run-%20Marli.pdf.png" alt="">
+        </button>
+      </div>
+    </section>
+    <section class="projectViewer" aria-label="Selected project" hidden>
+      <a class="projectTitle"><span class="projectText" aria-hidden="true"></span></a>
+      <a class="projectPreview"><img class="projectImage" alt=""></a>
+      <button class="nextProject" type="button" aria-label="Next project">&#8595;</button>
+    </section>
+  </main>
+  <script src="gsap.min.js"></script>
+  <script src="rolling-text.js?v=4"></script>
+  <script src="work-page.js?v=3"></script>
+</body>
+</html>
